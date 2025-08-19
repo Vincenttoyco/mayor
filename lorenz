@@ -1,0 +1,100 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.util.Stack;
+
+public class SpotifyPlaylistSimulator {
+    public static void main(String[] args) {
+        ArrayList<String> playlist = new ArrayList<>();
+        Stack<ArrayList<String>> undoStack = new Stack<>();
+        Stack<ArrayList<String>> redoStack = new Stack<>();
+        Scanner scanner = new Scanner(System.in);
+        boolean running = true;
+
+        while (running) {
+            System.out.println("\n--- Spotify Playlist Simulator ---");
+            System.out.println("1. Add song");
+            System.out.println("2. Remove last song");
+            System.out.println("3. Undo");
+            System.out.println("4. Redo");
+            System.out.println("5. View playlist");
+            System.out.println("6. Exit");
+            System.out.print("Choose an option: ");
+
+            int choice;
+            try {
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch (Exception e) {
+                System.out.println("Invalid input. Enter a number 1-6.");
+                continue;
+            }
+
+            switch (choice) {
+                case 1 -> {
+                    System.out.print("Enter song name: ");
+                    String song = scanner.nextLine();
+
+                    // Save current state for undo
+                    undoStack.push(new ArrayList<>(playlist));
+                    // Clear redo stack (new action invalidates redo history)
+                    redoStack.clear();
+
+                    playlist.add(song);
+                    System.out.println("Added song: " + song);
+                }
+                case 2 -> {
+                    if (playlist.isEmpty()) {
+                        System.out.println("No songs to remove.");
+                    } else {
+                        // Save current state for undo
+                        undoStack.push(new ArrayList<>(playlist));
+                        // Clear redo stack
+                        redoStack.clear();
+
+                        String removedSong = playlist.remove(playlist.size() - 1);
+                        System.out.println("Removed song: " + removedSong);
+                    }
+                }
+                case 3 -> { // Undo
+                    if (undoStack.isEmpty()) {
+                        System.out.println("Nothing to undo.");
+                    } else {
+                        // Save current state in redo
+                        redoStack.push(new ArrayList<>(playlist));
+
+                        // Restore last state from undo
+                        playlist = undoStack.pop();
+                        System.out.println("Undo performed.");
+                    }
+                }
+                case 4 -> { // Redo
+                    if (redoStack.isEmpty()) {
+                        System.out.println("Nothing to redo.");
+                    } else {
+                        // Save current state in undo
+                        undoStack.push(new ArrayList<>(playlist));
+
+                        // Restore last state from redo
+                        playlist = redoStack.pop();
+                        System.out.println("Redo performed.");
+                    }
+                }
+                case 5 -> { // View playlist
+                    if (playlist.isEmpty()) {
+                        System.out.println("Playlist is empty.");
+                    } else {
+                        System.out.println("Current Playlist:");
+                        for (int i = 0; i < playlist.size(); i++) {
+                            System.out.println((i + 1) + ". " + playlist.get(i));
+                        }
+                    }
+                }
+                case 6 -> {
+                    running = false;
+                    System.out.println("Exiting Spotify Playlist Simulator. Goodbye!");
+                }
+                default -> System.out.println("Invalid choice. Try again.");
+            }
+        }
+        scanner.close();
+    }
+}
